@@ -1,0 +1,2 @@
+lead_time_days_assumption,service_level_z_assumption,average_daily_forecast,forecast_error_std,safety_stock,reorder_point,demand_coefficient_variation,inventory_risk
+7,1.645,349.249710371895,38.17223644290604,166.1355323918168,2610.8835049950817,0.10489912823964986,Medium

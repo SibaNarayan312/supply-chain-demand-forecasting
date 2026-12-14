@@ -1,0 +1,22 @@
+{
+  "rows_input": 1004,
+  "missing_by_column": {
+    "order_date": 0,
+    "demand": 0,
+    "orders": 0,
+    "sales": 0
+  },
+  "invalid_dates": 0,
+  "invalid_numeric_values": 0,
+  "duplicate_rows": 0,
+  "duplicate_dates": 0,
+  "non_positive_demand": 0,
+  "rows_output": 1004,
+  "date_min": "2015-01-01",
+  "date_max": "2017-09-30",
+  "date_continuity_gaps": 0,
+  "ses_alpha": 0.05,
+  "best_model": "Simple exponential smoothing",
+  "feature_rows": 990,
+  "test_rows": 149
+}

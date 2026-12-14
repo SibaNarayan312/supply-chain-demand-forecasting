@@ -1,0 +1,35 @@
+metric,exact_value,recommended_display_value,dax_or_source_column,source_file,notes
+Total Demand,375287,375287,SUM(dashboard_data[demand]),dashboard/dashboard_data.csv,"Full series, 1004 rows, 2015-01-01 to 2017-09-30"
+Average Daily Demand,373.79183266932273,373.79,AVERAGE(dashboard_data[demand]),dashboard/dashboard_data.csv,"Full series, 1004 rows"
+Forecast Demand,52038.20684541235,52038.21,SUM(dashboard_data[prediction]),dashboard/dashboard_data.csv,"Test period only, 149 nonblank rows, 2017-05-05 to 2017-09-30"
+Forecast MAE,29.998284462793293,29.9983,"AVERAGEX(FILTER(dashboard_data, NOT ISBLANK(prediction)), ABS(actual-prediction))",dashboard/dashboard_data.csv,"Matches model_results.csv row ""Simple exponential smoothing"" MAE (the best_model for every row)"
+Model Metric: Simple exponential smoothing - MAE,29.998284462793297,29.9983,source column: MAE,reports/model_results.csv,test_observations=149
+Model Metric: Simple exponential smoothing - RMSE,38.17435729515204,38.1744,source column: RMSE,reports/model_results.csv,test_observations=149
+Model Metric: Simple exponential smoothing - MAPE,8.508148984191491,8.5081,source column: MAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Simple exponential smoothing - sMAPE,8.512234641902724,8.5122,source column: sMAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Simple exponential smoothing - test_observations,149,149,source column: test_observations,reports/model_results.csv,
+Model Metric: Ridge regression - MAE,38.0879232266154,38.0879,source column: MAE,reports/model_results.csv,test_observations=149
+Model Metric: Ridge regression - RMSE,46.01720982993913,46.0172,source column: RMSE,reports/model_results.csv,test_observations=149
+Model Metric: Ridge regression - MAPE,11.4842203423429,11.4842,source column: MAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Ridge regression - sMAPE,10.667069537007364,10.6671,source column: sMAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Ridge regression - test_observations,149,149,source column: test_observations,reports/model_results.csv,
+Model Metric: Naive (lag 1) - MAE,40.34228187919463,40.3423,source column: MAE,reports/model_results.csv,test_observations=149
+Model Metric: Naive (lag 1) - RMSE,52.62817526966677,52.6282,source column: RMSE,reports/model_results.csv,test_observations=149
+Model Metric: Naive (lag 1) - MAPE,11.525590407955647,11.5256,source column: MAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Naive (lag 1) - sMAPE,11.396379145995622,11.3964,source column: sMAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Naive (lag 1) - test_observations,149,149,source column: test_observations,reports/model_results.csv,
+Model Metric: Seasonal naive (lag 7) - MAE,42.86577181208054,42.8658,source column: MAE,reports/model_results.csv,test_observations=149
+Model Metric: Seasonal naive (lag 7) - RMSE,53.94310948029122,53.9431,source column: RMSE,reports/model_results.csv,test_observations=149
+Model Metric: Seasonal naive (lag 7) - MAPE,12.344027114928885,12.344,source column: MAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Seasonal naive (lag 7) - sMAPE,12.122875126723487,12.1229,source column: sMAPE (%),reports/model_results.csv,test_observations=149
+Model Metric: Seasonal naive (lag 7) - test_observations,149,149,source column: test_observations,reports/model_results.csv,
+Lead Time (days) assumption,7,7,source column: lead_time_days_assumption,reports/inventory_metrics.csv,"Planning assumption, not a source-data field"
+Service Level Z assumption,1.645,1.645,source column: service_level_z_assumption,reports/inventory_metrics.csv,"z=1.645 corresponds to ~95% service level, planning assumption"
+Average Daily Forecast (inventory calc),349.249710371895,349.25,source column: average_daily_forecast,reports/inventory_metrics.csv,Mean of test-period forecast values used for inventory calc
+Forecast Error Std Dev,38.17223644290604,38.17,source column: forecast_error_std,reports/inventory_metrics.csv,Std dev of (actual-prediction) over test period
+Safety Stock,166.1355323918168,166.14,source column: safety_stock,reports/inventory_metrics.csv,z * forecast_error_std * sqrt(lead_time_days)
+Reorder Point,2610.8835049950817,2610.88,source column: reorder_point,reports/inventory_metrics.csv,average_daily_forecast * lead_time_days + safety_stock
+Demand Coefficient of Variation,0.1048991282396498,0.1049 (10.49%),source column: demand_coefficient_variation,reports/inventory_metrics.csv,
+Inventory Risk,Medium,Medium,source column: inventory_risk,reports/inventory_metrics.csv,Categorical label derived from demand_coefficient_variation
+Row count (dashboard_data.csv),1004,1004,COUNTROWS(dashboard_data),dashboard/dashboard_data.csv,"2015-01-01 to 2017-09-30, daily grain, no gaps expected"
+Nonblank prediction row count,149,149,"COUNTROWS(FILTER(dashboard_data, NOT ISBLANK(prediction)))",dashboard/dashboard_data.csv,2017-05-05 to 2017-09-30
