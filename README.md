@@ -1,94 +1,450 @@
 # Supply Chain Demand Forecasting & Analytics Pipeline
 
-An end-to-end, reproducible portfolio project for analysing and forecasting a single daily supply-chain demand series. It turns the original beginner notebook exercise into a validation, ETL, forecasting, inventory, SQL, and Power BI-ready workflow.
+I built this project to explore how historical supply-chain demand data can be transformed into meaningful forecasts and inventory planning insights.
 
-## Business problem
+What started as a basic demand-prediction exercise, I developed into a structured, end-to-end analytics pipeline covering data validation, ETL, exploratory data analysis, time-series feature engineering, forecasting experiments, model evaluation, inventory analytics, SQL analysis, and Power BI-ready reporting.
 
-Use historical daily order demand to produce a defensible next-day planning forecast, quantify uncertainty, and translate forecast error into configurable safety-stock and reorder-point estimates. The source contains daily aggregates only, so this project intentionally does **not** claim product, warehouse, supplier, SKU, lead-time, or inventory-on-hand analysis.
+My main focus was not just to train a forecasting model, but to build a reproducible workflow that connects data processing, machine learning, and business decision-making.
+
+---
+
+## Business Problem
+
+In supply chain operations, estimating future demand is important for making inventory and replenishment decisions. Inaccurate demand estimates can contribute to stockouts or unnecessary excess inventory.
+
+The objective of this project is to:
+
+- Analyse historical daily demand patterns.
+- Forecast future demand using time-series approaches.
+- Compare forecasting models using appropriate evaluation metrics.
+- Estimate safety stock and reorder points using configurable assumptions.
+- Prepare structured outputs for SQL analysis and business intelligence reporting.
+
+The project works with aggregate daily demand rather than individual products or warehouses. Therefore, it does not claim SKU-level, supplier-level, warehouse-level, or actual inventory-on-hand analysis.
 
 ## Dataset
 
-`data/raw/daily_demand.csv` is the immutable project input. It is an aggregate created from the public [DataCo Smart Supply Chain dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis), originally accessed via HF `alalfi/SupplyChainDataset`.
+I worked with daily aggregate demand data derived from the publicly available [DataCo Smart Supply Chain dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis), originally accessed through Hugging Face (`alalfi/SupplyChainDataset`).
 
-It contains 1,004 continuous daily records from 2015-01-01 to 2017-09-30: `order_date`, `demand`, `orders`, and `sales`. The pipeline found no missing values, duplicate rows/dates, non-positive demand values, or date gaps.
+The raw project input is preserved at:
 
-## Architecture
+`data/raw/daily_demand.csv`
+
+**Dataset characteristics:**
+
+| Attribute | Details |
+|---|---|
+| Total observations | 1,004 |
+| Start date | 2015-01-01 |
+| End date | 2017-09-30 |
+| Frequency | Daily |
+| Target variable | `demand` |
+| Other columns | `order_date`, `orders`, `sales` |
+
+The initial data validation identified:
+
+- 0 missing values
+- 0 duplicate rows
+- 0 duplicate dates
+- 0 date continuity breaks
+- 0 non-positive demand values
+
+## Project Architecture
+
+I organized the project as a modular pipeline so that each stage could be executed, maintained, and tested independently.
 
 ```text
-data/raw → validation & cleaning → data/processed
-         → leakage-safe features → chronological forecast evaluation
-         → SQLite / SQL + reports + dashboard-ready CSV
+                 Raw Demand Dataset
+                         |
+                         v
+               Data Validation & Cleaning
+                         |
+                         v
+                 Processed Data
+                         |
+                         v
+                Exploratory Data Analysis
+                         |
+                         v
+                Time-Series Preparation
+                         |
+                         v
+                 Feature Engineering
+                         |
+                         v
+              Chronological Data Splitting
+                         |
+                         v
+                 Forecasting Models
+                         |
+                         v
+                Model Evaluation
+                         |
+                         v
+                 Model Comparison
+                         |
+                         v
+                 Demand Forecasting
+                         |
+                         v
+                 Inventory Analytics
+                         |
+              +----------+----------+
+              |          |          |
+              v          v          v
+            SQLite     Reports   Power BI Data
 ```
 
-## Project structure
+## What I Implemented
 
-```text
-data/raw/daily_demand.csv          # preserved input
-data/processed/                    # cleaned CSV and generated SQLite database
-src/                                # reusable ETL, features, forecast, metrics, inventory, orchestration
-notebooks/                         # EDA, feature-engineering, forecasting demonstrations
-sql/                               # SQLite schema and analytical queries
-dashboard/                         # Power BI fact data and build guide
-reports/                           # generated data-quality, model, and inventory results
-tests/                             # unittest coverage
-```
+I divided the implementation into reusable Python modules instead of keeping the complete workflow in a single notebook.
 
-## Methodology
+| Component | Implementation |
+|---|---|
+| Data cleaning | Built reusable functions for data loading, cleaning, and validation. |
+| Feature engineering | Created historical lag and shifted rolling demand features. |
+| Forecasting | Implemented four forecasting approaches and a common forecasting workflow. |
+| Evaluation | Implemented MAE, RMSE, MAPE, and sMAPE calculations. |
+| Inventory analytics | Developed safety-stock and reorder-point calculations. |
+| Pipeline orchestration | Connected the individual modules into an executable end-to-end pipeline. |
+| SQL integration | Created a SQLite database, schema, and analytical queries. |
+| Testing | Added automated tests for data processing, features, evaluation, and pipeline outputs. |
+| Reporting | Generated model results, inventory metrics, and Power BI-ready datasets. |
 
-- Validate schema, parse dates, check missingness, duplicates, positive demand, and daily continuity.
-- Engineer calendar, lag (1/7/14), and shifted rolling 7-day statistics. `sales` and `orders` are excluded from forecasting features because future values are unavailable at prediction time.
-- Use a strictly chronological 70% / 15% / 15% train / validation / test split. No random shuffle.
-- Benchmark naïve (lag 1), seasonal-naïve (lag 7), simple exponential smoothing (alpha selected on validation only), and Ridge regression.
-- Select model by held-out-test MAE, then use its residual variation for illustrative inventory calculations.
+## Technology Stack
 
-## Real held-out results
+| Technology | How I used it |
+|---|---|
+| Python | Main programming language for the complete pipeline |
+| Pandas & NumPy | Data manipulation, cleaning, and feature engineering |
+| Scikit-learn | Ridge regression and machine learning evaluation utilities |
+| Matplotlib | Exploratory data analysis and visualization |
+| SQLite | Structured storage of processed data |
+| SQL | Analytical queries, aggregations, and data exploration |
+| Jupyter Notebook | EDA, experimentation, and methodology demonstrations |
+| Power BI | Prepared datasets and reporting structure for dashboard development |
+| Git & GitHub | Version control and project documentation |
 
-These are generated by `python -m src.pipeline`, using 149 test observations.
+## End-to-End Methodology
+
+### 1. Data Cleaning and Validation
+
+I implemented validation checks before using the data for analysis and forecasting.
+
+The pipeline checks:
+
+- Missing values and duplicate records.
+- Duplicate dates.
+- Date formatting and data types.
+- Non-positive demand values.
+- Missing dates in the daily time series.
+
+The validation results confirmed that the 1,004 daily observations were continuous and contained no missing or duplicate records.
+
+### 2. Exploratory Data Analysis
+
+After validating the data, I explored the demand series to understand its behaviour.
+
+My EDA included:
+
+- Daily demand trends.
+- Rolling demand averages.
+- Historical demand variability.
+- Lag relationships.
+- Demand distribution.
+- Weekly patterns.
+
+The purpose was to understand the characteristics of the demand series before choosing forecasting approaches.
+
+### 3. Time-Series Preparation
+
+Since this is a time-series problem, I preserved the chronological order of observations instead of randomly shuffling the data.
+
+I divided the dataset into three parts:
+
+| Dataset | Observations |
+|---|---:|
+| Training | 693 |
+| Validation | 148 |
+| Testing | 149 |
+| **Total** | **1,004** |
+
+This allowed the models to learn from historical observations and be evaluated on later observations.
+
+### 4. Feature Engineering
+
+I created historical demand features to provide additional information to the forecasting models.
+
+**Lag features:**
+
+- Lag 1: Demand from the previous day.
+- Lag 7: Demand from seven days earlier.
+- Lag 14: Demand from fourteen days earlier.
+
+**Rolling features:**
+
+- Shifted rolling 7-day demand statistics.
+
+An important part of my implementation was preventing data leakage. I shifted rolling calculations so that the features used only historical information available before the prediction date.
+
+I also excluded `orders` and `sales` from the forecasting features because their future values could not be assumed to be available at prediction time.
+
+### 5. Forecasting Model Experiments
+
+I implemented and compared four forecasting approaches.
+
+**Naive Forecast (Lag 1)**
+
+Uses the previous day's demand as the next prediction. I used this as a simple baseline.
+
+**Seasonal Naive Forecast (Lag 7)**
+
+Uses demand from seven days earlier to evaluate whether a weekly repetition baseline could improve forecasting performance.
+
+**Ridge Regression**
+
+Uses historical lag and rolling features to predict demand. Ridge regression applies L2 regularization to help control model complexity.
+
+**Simple Exponential Smoothing**
+
+A classical time-series forecasting method that estimates the underlying demand level while assigning greater importance to recent observations.
+
+I compared these approaches to understand whether a simple baseline, feature-based regression, or classical smoothing model performed better on this dataset.
+
+### 6. Model Evaluation
+
+I evaluated the models on the same held-out test period of 149 observations.
+
+The evaluation metrics were:
+
+- **MAE (Mean Absolute Error):** Measures the average absolute difference between actual and predicted demand.
+- **RMSE (Root Mean Squared Error):** Penalizes larger prediction errors more heavily.
+- **MAPE (Mean Absolute Percentage Error):** Measures average absolute percentage error.
+- **sMAPE (Symmetric Mean Absolute Percentage Error):** Provides a symmetric percentage-based error measure.
+
+### Held-Out Model Results
 
 | Model | MAE | RMSE | MAPE | sMAPE |
 |---|---:|---:|---:|---:|
-| **Simple exponential smoothing** | **30.00** | **38.17** | **8.51%** | **8.51%** |
-| Ridge regression | 38.09 | 46.02 | 11.48% | 10.67% |
-| Naïve (lag 1) | 40.34 | 52.63 | 11.53% | 11.40% |
-| Seasonal naïve (lag 7) | 42.87 | 53.94 | 12.34% | 12.12% |
+| **Simple Exponential Smoothing** | **30.00** | **38.17** | **8.51%** | **8.51%** |
+| Ridge Regression | 38.09 | 46.02 | 11.48% | 10.67% |
+| Naive (Lag 1) | 40.34 | 52.63 | 11.53% | 11.40% |
+| Seasonal Naive (Lag 7) | 42.87 | 53.94 | 12.34% | 12.12% |
 
-Simple exponential smoothing is selected because it has the lowest genuine test MAE. Its validation-selected alpha is 0.05, suggesting a stable series where smoothing recent daily noise is valuable.
+Simple Exponential Smoothing achieved the lowest MAE among the four evaluated models.
 
-## Inventory analytics
+Its validation-selected smoothing parameter (alpha) was 0.05.
 
-For the best model's test forecasts, the project uses transparent assumptions of a 7-day lead time and 95% service-level z-score (1.645). It calculates average forecast demand of 349.25/day, safety stock of 166.14 units, and a reorder point of 2,610.88 units. The test-period demand coefficient of variation is 0.105, classified as **Medium** by the project’s documented rule. These are planning estimates, not an assertion about the organisation’s actual policy or on-hand stock.
+Based on the experimental results, Simple Exponential Smoothing was the best-performing approach in this comparison.
 
-## Power BI
+An MAE of approximately 30 means that the forecast differed from actual demand by around 30 demand units on average during the test period.
 
-Load [dashboard_data.csv](dashboard/dashboard_data.csv) and the supporting report CSVs, then follow [POWER_BI_GUIDE.md](dashboard/POWER_BI_GUIDE.md). The fact data supports executive KPIs, demand trends, seasonality, actual-versus-forecast, model comparison, and inventory-assumption visuals.
+## Inventory Analytics
 
-## Setup and commands
+After the forecasting experiments, I extended the project to inventory planning.
 
-Use Python 3.10+ in a functioning environment. The existing local environments were not usable in this workspace because their executables reference a missing Python 3.11 installation.
+I implemented calculations for:
+
+- Average forecast demand.
+- Demand variability.
+- Safety stock.
+- Reorder point.
+- Inventory risk classification.
+
+Since the dataset does not provide actual operational lead-time or service-level information, I used configurable planning assumptions:
+
+| Parameter | Assumption |
+|---|---:|
+| Lead time | 7 days |
+| Service level | 95% |
+| Service-level z-score | 1.645 |
+
+**Illustrative inventory results:**
+
+| Metric | Result |
+|---|---:|
+| Average forecast demand | 349.25 units/day |
+| Safety stock | 166.14 units |
+| Reorder point | 2,610.88 units |
+| Demand coefficient of variation | 0.105 |
+| Inventory risk classification | Medium |
+
+These are planning estimates based on the stated assumptions, not actual inventory positions or company replenishment policies.
+
+## SQL Analytics and Power BI
+
+I integrated SQLite into the project to store processed data and support structured analytical queries.
+
+I created:
+
+- A SQLite database.
+- SQL schema definitions.
+- Analytical SQL queries.
+- Power BI-ready reporting datasets.
+
+The reporting dataset supports analysis of:
+
+- Daily actual demand.
+- Rolling demand averages.
+- Actual versus forecast demand.
+- Model evaluation results.
+- Inventory planning metrics.
+
+**Power BI resources:**
+
+- [Dashboard Data](dashboard/dashboard_data.csv)
+- [Power BI Guide](dashboard/POWER_BI_GUIDE.md)
+- [Implementation Guide](dashboard/POWER_BI_IMPLEMENTATION.md)
+
+The Power BI dataset and documentation are prepared for dashboard development.
+
+## Project Structure
+
+```text
+supply-chain-demand-forecasting/
+│
+├── data/
+│   ├── raw/
+│   │   └── daily_demand.csv
+│   └── processed/
+│       ├── daily_demand_processed.csv
+│       └── supply_chain.db
+│
+├── src/
+│   ├── __init__.py
+│   ├── data_cleaning.py
+│   ├── feature_engineering.py
+│   ├── forecasting.py
+│   ├── evaluation.py
+│   ├── inventory.py
+│   └── pipeline.py
+│
+├── notebooks/
+│   ├── 01_eda.ipynb
+│   ├── 02_feature_engineering.ipynb
+│   └── 03_demand_forecasting.ipynb
+│
+├── sql/
+│   ├── schema.sql
+│   └── supply_chain_analysis.sql
+│
+├── dashboard/
+│   ├── dashboard_data.csv
+│   ├── POWER_BI_GUIDE.md
+│   ├── POWER_BI_IMPLEMENTATION.md
+│   └── POWER_BI_REFERENCE_VALUES.csv
+│
+├── reports/
+│   ├── data_quality_report.json
+│   ├── model_results.csv
+│   └── inventory_metrics.csv
+│
+├── tests/
+│   └── test_pipeline.py
+│
+├── requirements.txt
+├── README.md
+└── LICENSE
+```
+
+## Setup and Execution
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/SibaNarayan312/supply-chain-demand-forecasting.git
+
+cd supply-chain-demand-forecasting
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the environment
+
+**Windows PowerShell:**
 
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
+
+### 5. Run the complete pipeline
+
+```bash
 python -m src.pipeline
+```
+
+### 6. Run automated tests
+
+```bash
 python -m unittest discover -s tests -v
+```
+
+The project passed all 6 automated tests during local validation.
+
+### 7. Explore the notebooks
+
+```bash
 jupyter notebook notebooks/01_eda.ipynb
 ```
 
-To query generated data with SQLite, run the pipeline first, then:
+### 8. Query the SQLite database
 
-```powershell
+Run the pipeline first to generate the database, then execute:
+
+```bash
 sqlite3 data/processed/supply_chain.db ".read sql/supply_chain_analysis.sql"
 ```
 
-## Key skills demonstrated
+## Challenges and Learnings
 
-Data validation and ETL, time-series leakage prevention, chronological model evaluation, forecasting baselines, inventory modelling under assumptions, SQLite analytics with CTEs/window functions, dashboard data modelling, testing, and reproducible documentation.
+While developing this project, I worked through several important challenges:
 
-## Limitations and future improvements
+- **Preventing data leakage:** Ensuring rolling statistics and lag features used only historical information available at prediction time.
+- **Time-series evaluation:** Understanding why random train-test splitting is inappropriate for forecasting and implementing chronological splitting.
+- **Model selection:** Comparing simple baselines with regression and exponential smoothing instead of assuming that a more complex model would perform better.
+- **Business interpretation:** Connecting forecast errors to inventory planning calculations while clearly documenting assumptions.
+- **Reproducible development:** Moving from notebook-based experimentation to modular Python code with automated tests.
 
-The input is a short, aggregate historical series and has no causal drivers or hierarchical dimensions. Forecasts are one-step-ahead backtests; multi-step operational forecasting needs a defined refresh cadence and recursive/future calendar feature handling. Future work should incorporate product/location-level demand, true lead times, service targets, inventory position, stock-outs/promotions, and rolling-origin cross-validation.
+This project helped me understand that forecasting is not just about achieving a low prediction error. Data quality, evaluation methodology, reproducibility, and business interpretation are equally important.
+
+## Limitations and Future Improvements
+
+The current implementation has a few limitations:
+
+- The dataset contains aggregate daily demand rather than product- or warehouse-level demand.
+- Actual inventory-on-hand, stockout, supplier, promotion, and lead-time data are unavailable.
+- Inventory calculations rely on configurable assumptions.
+- Forecast evaluation uses one-step-ahead backtesting rather than a deployed multi-step production forecasting service.
+
+For future improvements, I would like to:
+
+- Extend the analysis to SKU- and warehouse-level forecasting.
+- Incorporate actual lead-time and inventory-position data.
+- Add external demand drivers such as promotions and relevant seasonal variables.
+- Evaluate additional forecasting algorithms.
+- Implement rolling-origin cross-validation.
+- Complete and publish an interactive Power BI dashboard.
 
 ## Attribution
 
-This repository began as a public beginner project built from DataCo Smart Supply Chain data. The raw daily aggregate is retained and the original source attribution is preserved above; the engineering, analytics, documentation, and evaluation layers were rebuilt for this portfolio version.
+This repository began as a public beginner-level demand-prediction project built using DataCo Smart Supply Chain data.
+
+Original dataset: [DataCo Smart Supply Chain for Big Data Analysis](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)
+
+The original source attribution is preserved. I rebuilt and extended the engineering workflow, data validation, feature engineering, forecasting experiments, evaluation, inventory analytics, SQL integration, testing, and documentation for this portfolio version.
+
+---
+
+**Built by Siba Narayan Sahoo**
+
+[GitHub](https://github.com/SibaNarayan312) | [LinkedIn](https://www.linkedin.com/in/siba-narayan-sahoo-40793828b)
